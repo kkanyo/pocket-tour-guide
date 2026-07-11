@@ -1,328 +1,392 @@
-# GF2Tool - 게임 정보 위키 플랫폼
+# GF2Tool
 
-링크: https://github.com/kkanyo/GF2Tool
+게임 **소녀전선2: 망명**의 캐릭터 정보를 등록하고 조회할 수 있는 웹 서비스입니다.
 
-> 모던 Java/React 스택을 활용한 풀스택 웹 애플리케이션 포트폴리오 프로젝트
+게임 정보를 여러 사이트에서 따로 찾지 않고, 한곳에서 쉽게 확인하고 관리하는 것을 목표로 만들고 있습니다.
 
-**[English](README_EN.md) | [日本語](README_JA.md)**
-
-## 📋 프로젝트 개요
-
-**GF2Tool**은 모바일 게임 '소녀전선2:망명'과 관련된 데이터 정보를 효율적으로 관리하고 제공하기 위한 웹 플랫폼입니다.
-Spring Boot 3.5.11과 React 19를 기반으로 한 현대적인 풀스택 프로젝트로, 마이크로서비스 아키텍처 원칙과 모범 사례를 적용했습니다.
-
-## 🛠 기술 스택
-
-| 계층             | 기술 스택                           |
-| ---------------- | ----------------------------------- |
-| **Runtime**      | Java 21, Spring Boot 3.5.11         |
-| **빌드 도구**    | Gradle                              |
-| **데이터베이스** | MySQL 8.0, JPA, QueryDSL 5.0.0      |
-| **프론트엔드**   | React 19.2.0, TypeScript 5.9.3      |
-| **번들러**       | Vite 7.2.4                          |
-| **스타일링**     | Tailwind CSS 4.2.1                  |
-| **라우팅**       | React Router 7.12.0                 |
-| **HTTP Client**  | Axios                               |
-| **다국어**       | i18next, react-i18next (en, ja, ko) |
-| **API 문서화**   | Springdoc OpenAPI (Swagger UI)      |
-| **테스팅**       | JUnit 5, H2, AssertJ                |
-| **코드 품질**    | ESLint, Prettier, TypeScript strict |
-| **인프라**       | Docker & Docker Compose             |
-
-## 📁 프로젝트 구조
-
-```
-GF2Tool-back/
-├── backend/                      # Spring Boot 백엔드 애플리케이션
-│   ├── src/
-│   │   ├── main/java/com/kkanyo/gf2tool/
-│   │   │   ├── domain/          # 비즈니스 로직 (Domain-Driven Design)
-│   │   │   ├── global/          # 전역 설정, 예외 처리
-│   │   │   └── Gf2toolApplication.java
-│   │   ├── main/resources/
-│   │   │   ├── application.yml
-│   │   │   ├── application-local.yml
-│   │   │   └── templates/
-│   │   └── test/java/           # 단위 및 통합 테스트
-│   ├── build.gradle             # Gradle 설정
-│   ├── gradle/wrapper/          # Gradle Wrapper
-│   └── HELP.md
-│
-├── frontend/                     # React/TypeScript 프론트엔드
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── common/          # 공통 컴포넌트
-│   │   │   └── layout/          # 레이아웃 컴포넌트
-│   │   ├── pages/
-│   │   │   └── doll/            # 도메인 특화 페이지
-│   │   ├── api/                 # Axios 및 API 클라이언트
-│   │   ├── types/               # TypeScript 타입 정의
-│   │   ├── assets/              # 정적 자산
-│   │   ├── i18n.ts              # 다국어 설정
-│   │   ├── App.tsx
-│   │   └── main.tsx
-│   ├── public/locales/          # 다국어 리소스 (en, ja, ko)
-│   ├── package.json
-│   ├── vite.config.ts
-│   ├── tsconfig.json
-│   └── eslint.config.js
-│
-├── sql/                         # 데이터베이스 스크립트
-├── docker-compose.yml           # MySQL 컨테이너 설정
-└── README.md
-```
-
-## 🚀 빠른 시작
-
-### 사전 요구사항
-
-- Java 21 (또는 상위 버전)
-- Node.js 18+ (npm)
-- Docker & Docker Compose
-- Git
-
-### 환경 설정
-
-프로젝트 루트 디렉토리에 `.env` 파일을 생성하여 로컬 환경 변수를 관리합니다:
-
-```bash
-# .env (버전 관리에서 제외 - .gitignore에 추가)
-MYSQL_ROOT_PASSWORD=<로컬_개발용_비밀번호>
-MYSQL_USER=<로컬_개발용_사용자>
-MYSQL_PASSWORD=<로컬_개발용_비밀번호>
-```
-
-### 1️⃣ 데이터베이스 시작
-
-```bash
-# MySQL 컨테이너 시작
-docker-compose up -d
-
-# 컨테이너 상태 확인
-docker-compose ps
-```
-
-### 2️⃣ 백엔드 실행
-
-```bash
-cd backend
-
-# 빌드
-./gradlew build
-
-# 실행 (로컬 환경)
-./gradlew bootRun
-```
-
-✅ **확인**: `http://localhost:8080`에서 실행됨
-
-**API 문서**: `http://localhost:8080/swagger-ui.html`
-
-### 3️⃣ 프론트엔드 실행
-
-```bash
-cd frontend
-
-# 의존성 설치
-npm install
-
-# 개발 서버 (Hot Reload)
-npm run dev
-```
-
-✅ **확인**: `http://localhost:5173`에서 실행됨
-
-## 🏗 아키텍처 및 설계 원칙
-
-### 백엔드 - Domain-Driven Design (DDD)
-
-```
-Request
-  ↓
-Controller Layer (REST API)
-  ↓
-Service Layer (비즈니스 로직)
-  ↓
-Repository Layer (JPA + QueryDSL)
-  ↓
-Database (MySQL)
-```
-
-**주요 특징**:
-
-- **Domain Layer**: 핵심 비즈니스 로직 캡슐화
-- **QueryDSL**: 타입 안전한 동적 쿼리 작성
-- **Global Exception Handler**: 일관된 에러 응답 포맷
-- **Validation**: Spring Validation으로 입력 데이터 검증
-
-### 프론트엔드 - 컴포넌트 기반 아키텍처
-
-- **재사용 가능한 컴포넌트**: common, layout 공유 컴포넌트
-- **타입 안전성**: TypeScript strict mode 적용
-- **중앙화된 API**: Axios 기반 API 클라이언트
-- **다국어 지원**: i18next로 국제화
-- **반응형 디자인**: Tailwind CSS 유틸리티 프레임워크
-
-## 📊 주요 기능
-
-### API 엔드포인트
-
-- ✅ RESTful 설계 원칙 준수
-- ✅ Swagger/OpenAPI 자동 문서화
-- ✅ 체계적인 입력 유효성 검증
-- ✅ 일관된 에러 처리 및 응답 형식
-
-### 프론트엔드
-
-- ✅ 반응형 UI (Tailwind CSS)
-- ✅ 다국어 인터페이스 (i18next)
-- ✅ TypeScript 기반 타입 안전성
-- ✅ 동적 라우팅 및 SPA 구현
-
-### 개발자 경험 (DX)
-
-- ✅ Hot Module Reload (Vite)
-- ✅ 자동 API 클라이언트 코드 생성
-- ✅ 코드 포맷팅 자동화 (Prettier)
-- ✅ Linting 및 타입 체크 자동화
-
-## 🧪 테스팅 전략
-
-### 백엔드 테스트 실행
-
-```bash
-cd backend
-
-# 모든 테스트 실행
-./gradlew test
-
-# 특정 테스트 클래스 실행
-./gradlew test --tests "com.kkanyo.gf2tool.domain.doll.service.*"
-```
-
-**테스트 커버리지**:
-
-- `DollControllerTest`: REST 엔드포인트 테스트
-- `DollServiceTest`: 비즈니스 로직 테스트
-- `DollRepositoryTest`: JPA 쿼리 테스트
-- `DollRepositoryImplTest`: QueryDSL 커스텀 쿼리 테스트
-- `GlobalExceptionHandlerTest`: 예외 처리 테스트
-- `ValidationExceptionHandlerTest`: 입력 검증 테스트
-
-**테스트 도구**: JUnit 5, H2 (인메모리 DB), AssertJ
-
-### 프론트엔드 코드 품질 보증
-
-```bash
-cd frontend
-
-# ESLint 코드 검사
-npm run lint
-
-# Prettier 포맷 검사
-npm run format:check
-
-# 자동 포맷팅
-npm run format
-```
-
-## 📚 API 문서
-
-백엔드 실행 중 Swagger UI에서 전체 API 명세를 확인할 수 있습니다　(추가 작업 필요):
-
-```
-http://localhost:8080/swagger-ui.html
-```
-
-**주요 엔드포인트**:
-| 메서드 | 경로 | 설명 |
-|--------|------|------|
-| GET | `/api/dolls` | 목록 조회 |
-| GET | `/api/dolls/{id}` | 상세 조회 |
-| POST | `/api/dolls` | 데이터 생성 |
-| PUT | `/api/dolls/{id}` | 데이터 수정 |
-| DELETE | `/api/dolls/{id}` | 데이터 삭제 |
-
-## 🌐 다국어 지원
-
-프론트엔드는 i18next 기반 국제화 구현:
-
-| 언어    | 코드 | 상태    |
-| ------- | ---- | ------- |
-| English | en   | ✅ 지원 |
-| 日本語  | ja   | ✅ 지원 |
-| 한국어  | ko   | ✅ 지원 |
-
-**리소스 위치**: `frontend/public/locales/{언어}/`
-
-## 💡 핵심 학습 포인트
-
-### 백엔드
-
-- **Spring Boot 3.5.11**: 최신 버전의 기능 및 성능 개선
-- **Java 21**: 최신 Java 문법 및 성능 최적화
-- **QueryDSL**: 타입 안전한 쿼리 구축
-- **Test-Driven Development**: 단위/통합 테스트 작성
-- **예외 처리**: 일관된 에러 응답 설계 패턴
-
-### 프론트엔드
-
-- **React 19**: 최신 React 기능 및 Hook 패턴
-- **TypeScript**: 타입 안전성의 개발 생산성 향상
-- **Vite**: 모던 번들러의 성능 이점
-- **Tailwind CSS**: 유틸리티 우선 CSS 설계
-- **i18n**: 다국어 애플리케이션 구축
-
-### DevOps & 개발 환경
-
-- **Docker & Docker Compose**: 일관된 개발/프로덕션 환경
-- **프로필 기반 설정**: 환경별 구성 관리 (local, dev, prod)
-
-## 🔒 보안 및 운영 고려사항
-
-### 개발 환경
-
-- `.env` 파일에서 환경 변수 관리 (버전 관리 제외)
-- H2 인메모리 DB를 테스트에 사용하여 데이터 격리
-- Docker 네트워크를 통한 내부 통신
-
-## 📝 추가 명령어
-
-### API 클라이언트 코드 자동 생성
-
-백엔드가 실행 중인 상태에서:
-
-```bash
-cd frontend
-npm run generate-api
-```
-
-OpenAPI 명세를 기반으로 TypeScript 클라이언트 코드가 `src/api/generated/` 디렉토리에 생성됩니다.
-
-### 컨테이너 정리
-
-```bash
-# 실행 중인 컨테이너 중지
-docker-compose down
-
-# 데이터를 포함한 전체 정리
-docker-compose down -v
-```
-
-## 📈 향후 개선 계획
-
-- [ ] Docker 이미지 자동 빌드 및 배포
-- [ ] 자동화된 배포 파이프라인
-- [ ] AWS 환경을 이용한 배포
-
-## 📝 라이센스
-
-이 프로젝트는 개인 포트폴리오 프로젝트입니다.
-
-## 🙋 문의
-
-개선 사항이나 질문이 있으면 이슈를 등록해주세요.
+이 프로젝트는 완성된 상용 서비스가 아니라, **Java와 Spring Boot 기반의 웹 개발 구조를 학습하기 위한 개인 프로젝트**입니다.
 
 ---
 
-**Language Versions**: [English](README_EN.md) | [日本語](README_JA.md)
+## 1. 프로젝트를 만든 이유
+
+게임에는 캐릭터마다 이름, 속성, 역할, 능력치처럼 여러 정보가 있습니다.
+
+GF2Tool은 이러한 정보를 데이터베이스에 저장하고, 웹 화면에서 쉽게 조회할 수 있도록 만든 프로젝트입니다.
+
+이 프로젝트를 통해 다음 내용을 학습하고 있습니다.
+
+* 웹 화면과 서버가 데이터를 주고받는 방법
+* 서버가 요청을 처리하는 구조
+* 데이터베이스에 정보를 저장하고 조회하는 방법
+* 잘못된 요청이나 오류를 처리하는 방법
+* 같은 기능이 정상적으로 동작하는지 테스트하는 방법
+* Docker를 이용해 개발 환경을 구성하는 방법
+
+---
+
+## 2. 현재 구현된 기능
+
+### 캐릭터 정보 관리
+
+* 캐릭터 목록 조회
+* 캐릭터 상세 능력치 조회
+* 캐릭터 정보 등록
+* 페이지 단위 목록 조회
+* 잘못된 입력값 검증
+* 존재하지 않는 데이터 요청 시 오류 응답
+
+### 웹 화면
+
+* 캐릭터 목록 화면
+* 캐릭터 등록 화면
+* 한국어, 영어, 일본어 지원
+* PC와 모바일 화면에 맞춘 반응형 UI
+
+### 개발 편의 기능
+
+* Swagger를 이용한 API 확인
+* 공통 오류 응답 처리
+* OpenAPI 기반 프론트엔드 API 코드 생성
+* Docker Compose를 이용한 MySQL 실행
+* 백엔드 기능 테스트
+
+---
+
+## 3. 사용한 기술
+
+### 백엔드
+
+| 기술              | 사용 목적             |
+| --------------- | ----------------- |
+| Java 21         | 서버 프로그램 작성        |
+| Spring Boot 3.5 | 웹 서버와 API 개발      |
+| Spring Data JPA | 데이터베이스 작업         |
+| QueryDSL        | 조건이 있는 조회 기능 작성   |
+| MySQL 8.0       | 캐릭터 정보 저장         |
+| Gradle          | 프로젝트 빌드와 라이브러리 관리 |
+| Swagger         | API 확인과 문서화       |
+
+### 프론트엔드
+
+| 기술           | 사용 목적           |
+| ------------ | --------------- |
+| React        | 웹 화면 제작         |
+| TypeScript   | 데이터 타입 오류 방지    |
+| Vite         | 프론트엔드 실행과 빌드    |
+| Tailwind CSS | 화면 디자인          |
+| Axios        | 백엔드 API 호출      |
+| i18next      | 한국어, 영어, 일본어 지원 |
+
+### 테스트 및 개발 환경
+
+| 기술             | 사용 목적          |
+| -------------- | -------------- |
+| JUnit 5        | 백엔드 기능 테스트     |
+| MockMvc        | API 요청과 응답 테스트 |
+| H2             | 테스트용 데이터베이스    |
+| Docker         | MySQL 실행 환경 구성 |
+| Docker Compose | 컨테이너 설정 관리     |
+
+---
+
+## 4. 서비스 동작 방식
+
+사용자가 웹 화면에서 캐릭터 정보를 요청하면 다음 순서로 처리됩니다.
+
+```text
+사용자
+  ↓
+React 웹 화면
+  ↓
+Spring Boot API
+  ↓
+Service에서 필요한 작업 처리
+  ↓
+Repository를 통해 데이터 조회
+  ↓
+MySQL 데이터베이스
+```
+
+백엔드는 역할에 따라 코드를 나누어 관리하고 있습니다.
+
+```text
+Controller
+사용자의 요청을 받습니다.
+
+Service
+어떤 작업을 해야 하는지 판단합니다.
+
+Repository
+데이터베이스에서 정보를 저장하거나 조회합니다.
+
+DTO
+화면과 서버가 주고받는 데이터의 모양을 정합니다.
+
+Entity
+데이터베이스에 저장되는 데이터 구조를 나타냅니다.
+```
+
+---
+
+## 5. 프로젝트 구조
+
+```text
+GF2Tool
+├── backend
+│   ├── src/main/java
+│   │   └── com/kkanyo/gf2tool
+│   │       ├── domain
+│   │       │   └── 캐릭터, 무기 등 기능별 코드
+│   │       └── global
+│   │           └── 공통 설정과 오류 처리
+│   ├── src/main/resources
+│   │   └── 서버 및 데이터베이스 설정
+│   └── src/test
+│       └── 백엔드 테스트 코드
+│
+├── frontend
+│   ├── src
+│   │   ├── api
+│   │   ├── components
+│   │   ├── pages
+│   │   └── types
+│   └── public/locales
+│       └── 한국어, 영어, 일본어 번역 파일
+│
+├── sql
+│   └── 데이터베이스 관련 SQL
+│
+└── docker-compose.yml
+    └── MySQL 컨테이너 설정
+```
+
+---
+
+## 6. 실행 방법
+
+### 필요한 프로그램
+
+프로젝트를 실행하려면 다음 프로그램이 필요합니다.
+
+* Java 21
+* Node.js 18 이상
+* Docker
+* Git
+
+---
+
+### 1단계: 프로젝트 내려받기
+
+```bash
+git clone https://github.com/kkanyo/GF2Tool.git
+cd GF2Tool
+```
+
+---
+
+### 2단계: 환경변수 설정
+
+프로젝트의 최상위 폴더에 `.env` 파일을 만듭니다.
+
+```env
+MYSQL_ROOT_PASSWORD=사용할_루트_비밀번호
+MYSQL_USER=사용할_사용자명
+MYSQL_PASSWORD=사용할_비밀번호
+```
+
+`.env` 파일에는 비밀번호가 들어가므로 GitHub에 올리지 않습니다.
+
+---
+
+### 3단계: MySQL 실행
+
+```bash
+docker compose up -d
+```
+
+실행 상태는 다음 명령어로 확인할 수 있습니다.
+
+```bash
+docker compose ps
+```
+
+현재 설정에서는 PC의 `3307`번 포트를 통해 MySQL 컨테이너의 `3306`번 포트에 연결합니다.
+
+---
+
+### 4단계: 백엔드 실행
+
+```bash
+cd backend
+```
+
+Windows:
+
+```bash
+gradlew.bat bootRun
+```
+
+macOS 또는 Linux:
+
+```bash
+./gradlew bootRun
+```
+
+백엔드는 기본적으로 다음 주소에서 실행됩니다.
+
+```text
+http://localhost:8080
+```
+
+Swagger UI:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+---
+
+### 5단계: 프론트엔드 실행
+
+새로운 터미널을 열고 다음 명령어를 실행합니다.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+프론트엔드는 기본적으로 다음 주소에서 실행됩니다.
+
+```text
+http://localhost:5173
+```
+
+---
+
+## 7. 주요 API
+
+현재 API는 `/api/v1` 경로를 기준으로 구성하고 있습니다.
+
+| 방식   | 주소                        | 설명         |
+| ---- | ------------------------- | ---------- |
+| GET  | `/api/v1/dolls`           | 캐릭터 목록 조회  |
+| GET  | `/api/v1/dolls/{id}/stat` | 캐릭터 능력치 조회 |
+| POST | `/api/v1/dolls`           | 캐릭터 정보 등록  |
+
+API 주소와 기능은 프로젝트 개발 과정에서 변경될 수 있습니다.
+
+---
+
+## 8. 테스트
+
+백엔드 테스트는 다음 명령어로 실행합니다.
+
+Windows:
+
+```bash
+cd backend
+gradlew.bat test
+```
+
+macOS 또는 Linux:
+
+```bash
+cd backend
+./gradlew test
+```
+
+현재 다음 내용을 중심으로 테스트하고 있습니다.
+
+* 캐릭터 목록이 정상적으로 조회되는지
+* 캐릭터 정보가 정상적으로 등록되는지
+* 존재하지 않는 캐릭터를 조회했을 때 오류를 반환하는지
+* 필수 입력값이 없을 때 잘못된 요청으로 처리하는지
+* 오류 응답 형식이 일정하게 유지되는지
+
+---
+
+## 9. 개발 방식
+
+이 프로젝트는 AI 코딩 에이전트를 활용하여 기능을 구현하고, 생성된 코드를 분석하면서 개념을 학습하는 방식으로 진행했습니다.
+
+AI가 작성한 코드를 그대로 사용하는 데 그치지 않고, 백엔드를 중심으로 다음 내용을 확인하고 학습하고 있습니다.
+
+* Controller, Service, Repository를 나누는 이유
+* Spring의 IoC와 DI가 동작하는 방식
+* 생성자 주입을 사용하는 이유
+* JPA가 데이터를 저장하고 조회하는 방식
+* Entity와 DTO를 분리하는 이유
+* 입력값 검증과 예외 처리 흐름
+* API 요청과 응답 구조
+
+프론트엔드와 테스트 코드는 주로 AI 에이전트를 활용해 작성했으며, 실행 결과와 전체 흐름을 확인하는 방식으로 진행했습니다.
+
+Docker를 활용한 개발 환경 구성은 처음 경험하는 영역으로, 컨테이너, 포트, 볼륨과 환경변수의 역할을 추가로 학습하고 있습니다.
+
+---
+
+## 10. 현재 프로젝트 수준
+
+GF2Tool은 현재 학습과 기능 개발이 함께 진행되고 있는 프로젝트입니다.
+
+다음 항목은 기본 기능이 구현되어 있습니다.
+
+* Spring Boot 기반 REST API
+* MySQL 데이터 저장
+* JPA 기반 조회와 등록
+* 입력값 검증
+* 공통 예외 처리
+* React 기반 화면
+* 다국어 지원
+* 백엔드 테스트
+* Docker 기반 MySQL 실행
+
+다음 항목은 추가 학습과 개선이 필요합니다.
+
+* 인증과 권한 관리
+* 캐릭터 정보 수정과 삭제
+* 검색과 정렬 기능
+* 로그와 모니터링
+* 배포 자동화
+* 동시성 처리
+* 보안 설정
+* 테스트 코드 직접 작성 및 보강
+* 운영 환경 배포
+
+---
+
+## 11. 앞으로 추가할 기능
+
+* 캐릭터 정보 수정과 삭제
+* 관리자 로그인
+* 사용자 권한 구분
+* 무기와 캐릭터 관계 설정
+* 입력 데이터 중복 검증
+* API 테스트 보강
+* Docker 환경 개선
+* 실제 서버 배포
+
+---
+
+## 12. 프로젝트를 통해 배운 점
+
+이 프로젝트를 진행하면서 단순히 코드가 실행되는 것만으로는 충분하지 않다는 점을 배우고 있습니다.
+
+하나의 기능을 만들 때도 다음 내용을 함께 생각해야 합니다.
+
+* 잘못된 데이터가 들어오면 어떻게 처리할 것인가
+* 요청한 데이터가 없으면 어떤 응답을 보낼 것인가
+* 데이터베이스 작업은 어디까지 하나의 작업으로 처리할 것인가
+* 코드를 역할별로 나누면 어떤 장점이 있는가
+* 같은 오류를 여러 곳에서 반복해서 처리하지 않으려면 어떻게 해야 하는가
+* 기능이 정상적으로 동작하는지 어떻게 확인할 것인가
+
+앞으로는 AI가 작성한 코드를 이해하는 수준을 넘어, 주요 백엔드 기능과 테스트를 직접 설계하고 구현하는 것을 목표로 하고 있습니다.
+
+---
+
+## 13. 프로젝트 링크
+
+* GitHub: https://github.com/kkanyo/GF2Tool
