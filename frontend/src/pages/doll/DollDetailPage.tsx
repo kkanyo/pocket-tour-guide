@@ -172,10 +172,7 @@ function DollDetailPage() {
                 label={t('doll.weaponType')}
                 value={doll.weaponType ? getWeaponTypeLabel(t, doll.weaponType) : '-'}
               />
-              <InfoBadge
-                label={t('doll.job')}
-                value={doll.job ? getJobLabel(t, doll.job) : '-'}
-              />
+              <InfoBadge label={t('doll.job')} value={doll.job ? getJobLabel(t, doll.job) : '-'} />
             </div>
           </section>
 

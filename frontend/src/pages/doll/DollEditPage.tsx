@@ -22,10 +22,7 @@ interface LocationState {
   doll: DollResponseDto;
 }
 
-type StatFetchState =
-  | { kind: 'loading' }
-  | { kind: 'ready' }
-  | { kind: 'error'; message: string };
+type StatFetchState = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string };
 
 type SubmitState = 'idle' | 'submitting' | 'error';
 
@@ -150,9 +147,7 @@ function DollEditPage() {
         <button
           type="button"
           className="mb-6 inline-flex items-center gap-1 text-sm text-zinc-400 transition-colors hover:text-zinc-100"
-          onClick={() =>
-            navigate(`/dolls/${dollId}`, { state: { doll: initialDoll } })
-          }
+          onClick={() => navigate(`/dolls/${dollId}`, { state: { doll: initialDoll } })}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -310,9 +305,7 @@ function DollEditPage() {
             {submitState === 'error' && (
               <div className="rounded-lg border border-red-800 bg-red-900/20 p-4">
                 <p className="text-sm font-medium text-red-300">{t('dollEdit.error')}</p>
-                {errorMessage && (
-                  <p className="mt-1 text-xs text-zinc-400">{errorMessage}</p>
-                )}
+                {errorMessage && <p className="mt-1 text-xs text-zinc-400">{errorMessage}</p>}
               </div>
             )}
 
